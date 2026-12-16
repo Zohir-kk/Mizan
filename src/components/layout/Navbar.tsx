@@ -155,7 +155,7 @@ export function Navbar({
           </div>
           <div className="min-w-0">
             <h1 className="whitespace-nowrap text-base font-bold tracking-tight text-[#0F172A] dark:text-slate-100 sm:text-lg">
-              {locale === "ar" ? "كتبتي · Ktabti" : "Ktabti"}
+              {locale === "ar" ? "ميزان · Mizan" : "Mizan"}
             </h1>
             <p className="hidden sm:block whitespace-nowrap text-xs text-slate-600 dark:text-slate-400">
               {navbar.subtitle}

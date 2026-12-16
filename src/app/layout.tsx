@@ -17,7 +17,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Ktabti — Algerian BAC & Lycée English Writing Coach",
+  title: "Mizan — Algerian BAC & Lycée English Writing Coach",
   description:
     "AI-powered English Written Expression evaluator and coach calibrated for Algerian 1AS, 2AS, and 3AS (BAC) students with bilingual English and Darja feedback.",
 };

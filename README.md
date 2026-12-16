@@ -1,8 +1,8 @@
-# Ktabti — Algerian BAC & Lycée English Writing Coach
+# Mizan — Algerian BAC & Lycée English Writing Coach
 
 An AI-powered English **Written Expression** evaluator and writing coach tailored for Algerian secondary school (**Lycée: `1AS`, `2AS`, `3AS` BAC**) students across all official academic streams.
 
-Instead of rewriting essays for students, Ktabti grades drafts against official `/5` or `/6` rubric criteria, highlights specific mistakes inline, and suggests level-appropriate upgrades with **English + Algerian Darja (RTL)** explanations.
+Instead of rewriting essays for students, Mizan grades drafts against official `/5` or `/6` rubric criteria, highlights specific mistakes inline, and suggests level-appropriate upgrades with **English + Algerian Darja (RTL)** explanations.
 
 ---
 
@@ -23,9 +23,12 @@ Instead of rewriting essays for students, Ktabti grades drafts against official 
   * Public visitors are capped at **10 evaluations/day** via Upstash Redis.
   * Owners can sign in at `/admin` using `ADMIN_BYPASS_KEY` to unlock **Unlimited Mode** and manage student trial keys (`BAC-XXXX` or custom keys).
   * Each trial key is bound **1-to-1** to a student email, activates directly, and triggers in-app activation alerts (plus optional email notifications).
-* **Light & Dark Mode + Flexible Exam Topics:**
-  * Follows system light/dark preferences automatically with a persistent header toggle across `/` and `/admin`.
-  * Starts with a blank **Exam Topic** selector so students can choose a curriculum topic or paste their own custom exam prompt.
+* **Light & Dark Mode, Bilingual UI (`/ar`) & Flexible Exam Topics:**
+  * Supports full **English (LTR)** at `/` and **Arabic (RTL)** at `/ar`, plus automatic system light/dark mode with a persistent header toggle across `/`, `/ar`, and `/admin`.
+  * Starts with a blank **Exam Topic** selector so students can choose from 62 curriculum prompts (`1AS`–`3AS`) or paste/scan their own custom exam prompt.
+* **Student Feedback & Two-Way Replies:**
+  * Visitors and signed-in trial students can submit categorized feedback (`Suggestion`, `Bug`, `Like it`, `Other`) with optional star ratings.
+  * Teachers can reply directly from `/admin`—delivering email replies to visitors and both email + in-app **My Replies** threads (with unread badges and student follow-up replies) to signed-in trial students.
 
 ---
 

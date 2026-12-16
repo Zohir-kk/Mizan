@@ -44,7 +44,7 @@ export async function sendTrialInviteEmail(params: {
   if (!user || !pass) {
     if (process.env.NODE_ENV !== "production") {
       console.info(
-        `\n[Ktabti Trial Invite] To: ${params.toEmail} | Key: ${params.trialCode} | Link: ${params.activationUrl}\n`
+        `\n[Mizan Trial Invite] To: ${params.toEmail} | Key: ${params.trialCode} | Link: ${params.activationUrl}\n`
       );
       return { sentVia: "dev_console" };
     }
@@ -56,13 +56,13 @@ export async function sendTrialInviteEmail(params: {
   const transporter = createSmtpTransport(host, port, user, pass);
 
   await transporter.sendMail({
-    from: `"Ktabti Coach" <${user}>`,
+    from: `"Mizan Coach" <${user}>`,
     to: params.toEmail,
-    subject: `Your Ktabti BAC English Coach Trial Key: ${params.trialCode}`,
-    text: `You have been invited to try Ktabti (Algerian Lycée & BAC English Writing Coach)!\n\nYour personal trial key: ${params.trialCode}\nQuota: ${quotaLabel} (valid until ${expiresLabel})\n\nActivate it with your email here:\n${params.activationUrl}`,
+    subject: `Your Mizan BAC English Coach Trial Key: ${params.trialCode}`,
+    text: `You have been invited to try Mizan (Algerian Lycée & BAC English Writing Coach)!\n\nYour personal trial key: ${params.trialCode}\nQuota: ${quotaLabel} (valid until ${expiresLabel})\n\nActivate it with your email here:\n${params.activationUrl}`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 22px; border: 1px solid #e2e8f0; border-radius: 12px;">
-        <h2 style="color: #0A382C; margin-top: 0;">Ktabti — Your BAC Writing Coach Trial</h2>
+        <h2 style="color: #0A382C; margin-top: 0;">Mizan — Your BAC Writing Coach Trial</h2>
         <p style="color: #334155; font-size: 14px;">Use your personal trial key below to unlock <strong>${quotaLabel}</strong> (valid until ${expiresLabel}):</p>
         <div style="font-size: 24px; font-weight: bold; letter-spacing: 3px; text-align: center; padding: 14px; background: #f8fafc; border-radius: 8px; color: #0F172A; margin: 16px 0; border: 1px solid #e2e8f0;">
           ${params.trialCode}
@@ -98,7 +98,7 @@ export async function sendAdminActivationAlert(params: {
 
   if (!user || !pass || !notifyTo) {
     console.info(
-      `[Ktabti Admin Alert] Student ${params.studentEmail} activated trial key ${params.code} (${quotaLabel}).`
+      `[Mizan Admin Alert] Student ${params.studentEmail} activated trial key ${params.code} (${quotaLabel}).`
     );
     return;
   }
@@ -106,10 +106,10 @@ export async function sendAdminActivationAlert(params: {
   const transporter = createSmtpTransport(host, port, user, pass);
 
   await transporter.sendMail({
-    from: `"Ktabti Alerts" <${user}>`,
+    from: `"Mizan Alerts" <${user}>`,
     to: notifyTo,
     subject: `New Trial Activated: ${params.code} (${params.studentEmail})`,
-    text: `A student just activated a Ktabti trial key.\n\nKey: ${params.code}\nStudent Email: ${params.studentEmail}\nLabel: ${params.label || "-"}\nQuota: ${quotaLabel}\nTime: ${new Date(params.activatedAt).toLocaleString()}`,
+    text: `A student just activated a Mizan trial key.\n\nKey: ${params.code}\nStudent Email: ${params.studentEmail}\nLabel: ${params.label || "-"}\nQuota: ${quotaLabel}\nTime: ${new Date(params.activatedAt).toLocaleString()}`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 18px; border: 1px solid #e2e8f0; border-radius: 10px;">
         <h3 style="color: #0A382C; margin-top: 0;">Student Trial Activated</h3>
@@ -158,7 +158,7 @@ export async function sendUserFeedbackAlert(
 
   if (!user || !pass || !notifyTo) {
     console.info(
-      `\n[Ktabti User Feedback] [${item.category}] (${ratingLabel}) ${contextLabel ? `[${contextLabel}]` : ""}\nFrom: ${item.name || "Anonymous"} (${contactSummary})\nMessage: ${item.message}\n`
+      `\n[Mizan User Feedback] [${item.category}] (${ratingLabel}) ${contextLabel ? `[${contextLabel}]` : ""}\nFrom: ${item.name || "Anonymous"} (${contactSummary})\nMessage: ${item.message}\n`
     );
     return { sentVia: "console" };
   }
@@ -166,11 +166,11 @@ export async function sendUserFeedbackAlert(
   const transporter = createSmtpTransport(host, port, user, pass);
 
   await transporter.sendMail({
-    from: `"Ktabti Feedback" <${user}>`,
+    from: `"Mizan Feedback" <${user}>`,
     to: notifyTo,
     replyTo: replyEmail || undefined,
-    subject: `[Ktabti Feedback · ${item.category.toUpperCase()}] ${ratingLabel}${item.name ? ` — ${item.name}` : ""}`,
-    text: `New student/user feedback on Ktabti\n\nCategory: ${item.category}\nRating: ${ratingLabel}\nContext: ${contextLabel || "-"}\nName: ${item.name || "Anonymous"}\nContact: ${contactSummary}\nTime: ${new Date(item.createdAt).toLocaleString()}\n\nMessage:\n${item.message}`,
+    subject: `[Mizan Feedback · ${item.category.toUpperCase()}] ${ratingLabel}${item.name ? ` — ${item.name}` : ""}`,
+    text: `New student/user feedback on Mizan\n\nCategory: ${item.category}\nRating: ${ratingLabel}\nContext: ${contextLabel || "-"}\nName: ${item.name || "Anonymous"}\nContact: ${contactSummary}\nTime: ${new Date(item.createdAt).toLocaleString()}\n\nMessage:\n${item.message}`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 12px;">
         <h3 style="color: #0A382C; margin-top: 0;">New Student / User Feedback</h3>
@@ -202,7 +202,7 @@ export async function sendStudentReplyAlert(params: {
 
   if (!user || !pass || !notifyTo) {
     console.info(
-      `\n[Ktabti Student Reply] From: ${senderLabel} (${replyEmail || "no email"})\nThread: ${item.message}\nReply: ${replyMessage}\n`
+      `\n[Mizan Student Reply] From: ${senderLabel} (${replyEmail || "no email"})\nThread: ${item.message}\nReply: ${replyMessage}\n`
     );
     return { sentVia: "console" };
   }
@@ -210,11 +210,11 @@ export async function sendStudentReplyAlert(params: {
   const transporter = createSmtpTransport(host, port, user, pass);
 
   await transporter.sendMail({
-    from: `"Ktabti Feedback" <${user}>`,
+    from: `"Mizan Feedback" <${user}>`,
     to: notifyTo,
     replyTo: replyEmail || undefined,
-    subject: `[Ktabti Follow-up Reply] From ${senderLabel}`,
-    text: `A student replied to their feedback thread on Ktabti\n\nFrom: ${senderLabel}${replyEmail ? ` (${replyEmail})` : ""}\nOriginal message: ${item.message}\n\nStudent's new reply:\n${replyMessage}`,
+    subject: `[Mizan Follow-up Reply] From ${senderLabel}`,
+    text: `A student replied to their feedback thread on Mizan\n\nFrom: ${senderLabel}${replyEmail ? ` (${replyEmail})` : ""}\nOriginal message: ${item.message}\n\nStudent's new reply:\n${replyMessage}`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 12px;">
         <h3 style="color: #0A382C; margin-top: 0;">Student Replied to Feedback Thread</h3>
@@ -247,7 +247,7 @@ export async function sendFeedbackReplyEmail(params: {
   if (!user || !pass) {
     if (process.env.NODE_ENV !== "production") {
       console.info(
-        `\n[Ktabti Feedback Reply] To: ${params.toEmail}\nReply: ${params.replyMessage}\n`
+        `\n[Mizan Feedback Reply] To: ${params.toEmail}\nReply: ${params.replyMessage}\n`
       );
       return { sentVia: "dev_console" };
     }
@@ -266,26 +266,26 @@ export async function sendFeedbackReplyEmail(params: {
       : "Hello,";
 
   const introLine = isArabic
-    ? "شكراً لمشاركتك رأيك معنا في منصة كتبتي (Ktabti). إليك رد الأستاذ على رسالتك:"
-    : "Thank you for sharing your feedback on Ktabti. Here is the teacher's reply to your message:";
+    ? "شكراً لمشاركتك رأيك معنا في منصة ميزان (Mizan). إليك رد الأستاذ على رسالتك:"
+    : "Thank you for sharing your feedback on Mizan. Here is the teacher's reply to your message:";
 
   const originalLabel = isArabic ? "رسالتك الأصلية:" : "Your original message:";
   const replyLabel = isArabic ? "رد الأستاذ:" : "Teacher's reply:";
   const subject = isArabic
-    ? "رد الأستاذ على ملاحظتك في كتبتي (Ktabti)"
-    : "Reply to your feedback on Ktabti";
+    ? "رد الأستاذ على ملاحظتك في ميزان (Mizan)"
+    : "Reply to your feedback on Mizan";
 
   const transporter = createSmtpTransport(host, port, user, pass);
 
   await transporter.sendMail({
-    from: `"Ktabti Coach" <${user}>`,
+    from: `"Mizan Coach" <${user}>`,
     to: params.toEmail,
     replyTo: replyToAddress || undefined,
     subject,
     text: `${greeting}\n\n${introLine}\n\n${replyLabel}\n${params.replyMessage}\n\n---\n${originalLabel}\n${params.originalMessage}`,
     html: `
       <div dir="${isArabic ? "rtl" : "ltr"}" style="font-family: Arial, sans-serif; max-width: 540px; margin: 0 auto; padding: 22px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
-        <h2 style="color: #0A382C; margin-top: 0; font-size: 18px;">Ktabti — ${isArabic ? "رد على ملاحظتك" : "Reply to Your Feedback"}</h2>
+        <h2 style="color: #0A382C; margin-top: 0; font-size: 18px;">Mizan — ${isArabic ? "رد على ملاحظتك" : "Reply to Your Feedback"}</h2>
         <p style="color: #334155; font-size: 14px; line-height: 1.6;">${escapeHtml(greeting)}</p>
         <p style="color: #334155; font-size: 14px; line-height: 1.6;">${escapeHtml(introLine)}</p>
         <div dir="auto" style="margin: 16px 0; padding: 14px 16px; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; color: #064e3b; font-size: 14px; line-height: 1.65; white-space: pre-wrap;">${escapeHtml(params.replyMessage)}</div>

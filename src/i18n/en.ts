@@ -50,7 +50,7 @@ export const enMessages: Messages = {
   },
   tutorial: {
     openAriaLabel: "Open quick tutorial",
-    openTitle: "How Ktabti works",
+    openTitle: "How Mizan works",
     closeAriaLabel: "Close tutorial",
     quickGuidePrefix: "Quick Guide",
     stepsAriaLabel: "Tutorial steps",
@@ -64,9 +64,9 @@ export const enMessages: Messages = {
         title: "Pick Your Year & Stream",
         badge: "Step 1 of 4",
         english:
-          "Select your Lycée level (1AS, 2AS, or 3AS BAC) and stream at the top. Ktabti automatically adjusts the official /5 or /6 grading rubric and target word count for your exam.",
+          "Select your Lycée level (1AS, 2AS, or 3AS BAC) and stream at the top. Mizan automatically adjusts the official /5 or /6 grading rubric and target word count for your exam.",
         darja:
-          "خير العام تاعك (1AS، 2AS ولا 3AS الباك) والشعبة من الفوق، باش Ktabti يصححلك على حساب سلم التنقيط الرسمي (5/ ولا 6/).",
+          "خير العام تاعك (1AS، 2AS ولا 3AS الباك) والشعبة من الفوق، باش Mizan يصححلك على حساب سلم التنقيط الرسمي (5/ ولا 6/).",
       },
       {
         title: "Exam Topic (Optional)",
@@ -74,7 +74,7 @@ export const enMessages: Messages = {
         english:
           'Pick a curriculum prompt under "1. Exam Topic", paste or scan your exam paper, or skip this step completely to get general corrections based on your essay.',
         darja:
-          "تقدر تخير موضوع، تلصق ولا تصور ورقة الاختبار، ولا تفوت هاد المرحلة وتكتب مقالتك مباشرة وKtabti يصححلك على حسب واش فهم من النص.",
+          "تقدر تخير موضوع، تلصق ولا تصور ورقة الاختبار، ولا تفوت هاد المرحلة وتكتب مقالتك مباشرة وMizan يصححلك على حسب واش فهم من النص.",
       },
       {
         title: "Type or Snap a Copybook Photo",
@@ -340,7 +340,7 @@ export const enMessages: Messages = {
     modalSubtitle:
       "Tell your teacher what you like, report a bug, or suggest new features or exam topics.",
     closeModalAria: "Close feedback modal",
-    ratingLabel: "How helpful is Ktabti?",
+    ratingLabel: "How helpful is Mizan?",
     ratingOptional: "(Optional)",
     starAria: "Rate {star} out of 5 stars",
     categoryLabel: "Type",

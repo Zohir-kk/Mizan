@@ -484,7 +484,7 @@ export default function AdminDashboardPage() {
       t.maxEvaluations === null
         ? "unlimited evaluations"
         : `${t.maxEvaluations} essay evaluations`;
-    return `Here is your Ktabti (BAC English Coach) trial key: ${t.code}\nActivate it with your email here (${quotaText}, valid until ${new Date(t.expiresAt).toLocaleDateString()}):\n${getInviteUrl(t.code, t.boundEmail)}`;
+    return `Here is your Mizan (BAC English Coach) trial key: ${t.code}\nActivate it with your email here (${quotaText}, valid until ${new Date(t.expiresAt).toLocaleDateString()}):\n${getInviteUrl(t.code, t.boundEmail)}`;
   };
 
   const copyText = async (text: string, msg: string) => {
@@ -527,7 +527,7 @@ export default function AdminDashboardPage() {
             </div>
             <div>
               <h1 className="text-base font-bold text-[#0F172A] dark:text-slate-100 sm:text-lg">
-                Ktabti Admin Console
+                Mizan Admin Console
               </h1>
               <p className="text-xs md:text-sm text-slate-500 dark:text-slate-400">
                 Create &amp; manage student trial keys (1 email ↔ 1 key)
