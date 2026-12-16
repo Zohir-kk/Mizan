@@ -57,6 +57,7 @@ export function Navbar({
 
   const [isUnlimited, setIsUnlimited] = useState(false);
   const [unreadAlerts, setUnreadAlerts] = useState(0);
+  const [unreadReplies, setUnreadReplies] = useState(0);
   const [activeTrial, setActiveTrial] = useState<ActiveTrialInfo | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -108,6 +109,25 @@ export function Navbar({
         // Ignore network error
       });
   }, [trialRefreshSignal]);
+
+  useEffect(() => {
+    if (!activeTrial?.email) {
+      setUnreadReplies(0);
+      return;
+    }
+    fetch("/api/feedback")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { unreadRepliesCount?: number } | null) => {
+        setUnreadReplies(
+          typeof data?.unreadRepliesCount === "number"
+            ? data.unreadRepliesCount
+            : 0
+        );
+      })
+      .catch(() => {
+        // Ignore network error
+      });
+  }, [activeTrial?.email]);
 
   const handleLock = async () => {
     setIsSubmitting(true);
@@ -230,6 +250,9 @@ export function Navbar({
                 studyYear={studyYear}
                 studyBranch={studyBranch}
                 variant="icon"
+                trialEmail={activeTrial?.email ?? null}
+                unreadRepliesCount={unreadReplies}
+                onRepliesRead={() => setUnreadReplies(0)}
               />
               <OnboardingTutorial showDarja={showDarja} onTrySample={onTrySample} />
             </div>

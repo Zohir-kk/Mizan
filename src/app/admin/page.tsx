@@ -14,12 +14,15 @@ import {
   KeyRound,
   Link2,
   Lock,
+  Mail,
   MessageSquareShare,
   MessageSquareText,
   Pencil,
   Plus,
   RefreshCw,
+  Reply,
   Search,
+  Send,
   ShieldCheck,
   Sparkles,
   Star,
@@ -54,6 +57,9 @@ export default function AdminDashboardPage() {
   const [feedbackFilter, setFeedbackFilter] = useState<
     "all" | "unread" | FeedbackCategory
   >("all");
+  const [replyingToId, setReplyingToId] = useState<string | null>(null);
+  const [replyDraft, setReplyDraft] = useState("");
+  const [isSendingReply, setIsSendingReply] = useState(false);
   const [analytics, setAnalytics] = useState<AnalyticsSummary | null>(null);
   const [isLoadingTrials, setIsLoadingTrials] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
@@ -172,6 +178,66 @@ export default function AdminDashboardPage() {
       setFeedbackItems([]);
       setFeedbackUnreadCount(0);
       toast.info("Cleared all student feedback.");
+    }
+  };
+
+  const getReplyEmail = (item: UserFeedbackItem): string | null => {
+    const candidate = item.studentEmail || item.contact;
+    if (!candidate) return null;
+    const trimmed = candidate.trim().toLowerCase();
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed) ? trimmed : null;
+  };
+
+  const handleSendFeedbackReply = async (id: string) => {
+    const cleaned = replyDraft.trim();
+    if (cleaned.length < 2) {
+      toast.error("Please write at least 2 characters.");
+      return;
+    }
+
+    setIsSendingReply(true);
+    try {
+      const res = await fetch("/api/admin/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, message: cleaned }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        item?: UserFeedbackItem;
+        emailSent?: boolean;
+        emailedTo?: string | null;
+        warning?: string;
+        error?: string;
+      } | null;
+
+      if (!res.ok || !data?.ok || !data.item) {
+        toast.error(data?.error || "Failed to send reply.");
+        return;
+      }
+
+      setFeedbackItems((prev) => {
+        const next = prev.map((entry) =>
+          entry.id === data.item!.id ? data.item! : entry
+        );
+        setFeedbackUnreadCount(next.filter((entry) => !entry.read).length);
+        return next;
+      });
+
+      setReplyingToId(null);
+      setReplyDraft("");
+
+      if (data.warning) {
+        toast.warning(`Reply saved to student inbox, but email failed: ${data.warning}`);
+      } else if (data.emailSent && data.emailedTo) {
+        toast.success(`Reply sent to ${data.emailedTo}`);
+      } else {
+        toast.success("Reply saved to student inbox.");
+      }
+    } catch {
+      toast.error("Network error while sending reply.");
+    } finally {
+      setIsSendingReply(false);
     }
   };
 
@@ -786,15 +852,23 @@ export default function AdminDashboardPage() {
                               {item.message}
                             </p>
 
-                            {(item.name || item.contact) && (
-                              <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                                From:{" "}
-                                <span className="font-semibold text-slate-700 dark:text-slate-300">
-                                  {item.name || "Anonymous"}
+                            {(item.name || item.contact || item.studentEmail) && (
+                              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                                <span>
+                                  From:{" "}
+                                  <span className="font-semibold text-slate-700 dark:text-slate-300">
+                                    {item.name || "Anonymous"}
+                                  </span>
                                 </span>
-                                {item.contact && (
+                                {item.studentEmail && (
+                                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                    <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                                    {item.studentEmail}
+                                  </span>
+                                )}
+                                {item.contact && item.contact !== item.studentEmail && (
                                   <>
-                                    {" · "}
+                                    <span>·</span>
                                     {item.contact.includes("@") ? (
                                       <a
                                         href={`mailto:${item.contact}`}
@@ -807,8 +881,149 @@ export default function AdminDashboardPage() {
                                     )}
                                   </>
                                 )}
-                              </p>
+                              </div>
                             )}
+
+                            {item.replies && item.replies.length > 0 && (
+                              <div className="mt-3 space-y-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                                {item.replies.map((reply) => {
+                                  const isStudent = reply.sender === "student";
+                                  return (
+                                    <div
+                                      key={reply.id}
+                                      className={`rounded-lg border p-2.5 text-xs ${
+                                        isStudent
+                                          ? "border-sky-200/80 bg-sky-50/70 dark:border-sky-800/60 dark:bg-sky-950/40"
+                                          : "border-emerald-200/80 bg-emerald-50/70 dark:border-emerald-800/60 dark:bg-emerald-950/40"
+                                      }`}
+                                    >
+                                      <div
+                                        className={`flex flex-wrap items-center justify-between gap-2 text-[11px] ${
+                                          isStudent
+                                            ? "text-sky-800 dark:text-sky-300"
+                                            : "text-emerald-800 dark:text-emerald-300"
+                                        }`}
+                                      >
+                                        <span className="inline-flex items-center gap-1 font-semibold">
+                                          <Reply className="h-3 w-3" aria-hidden="true" />
+                                          {isStudent
+                                            ? `${item.name || "Student"} replied`
+                                            : "Your Reply"}
+                                          {!isStudent && reply.emailedTo && (
+                                            <span className="font-normal opacity-80">
+                                              · emailed to {reply.emailedTo}
+                                            </span>
+                                          )}
+                                        </span>
+                                        <span className="opacity-75">
+                                          {new Date(reply.repliedAt).toLocaleString()}
+                                        </span>
+                                      </div>
+                                      <p
+                                        dir="auto"
+                                        className={`mt-1 whitespace-pre-wrap text-xs leading-relaxed ${
+                                          isStudent
+                                            ? "text-sky-950 dark:text-sky-100"
+                                            : "text-[#064E3B] dark:text-emerald-100"
+                                        }`}
+                                      >
+                                        {reply.message}
+                                      </p>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+
+                            {(() => {
+                              const replyEmail = getReplyEmail(item);
+                              const canReply = Boolean(replyEmail || item.studentEmail);
+                              const isReplying = replyingToId === item.id;
+
+                              return (
+                                <div className="mt-3 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                                  {!isReplying ? (
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                      {canReply ? (
+                                        <Button
+                                          variant="outline"
+                                          size="sm"
+                                          onClick={() => {
+                                            setReplyingToId(item.id);
+                                            setReplyDraft("");
+                                          }}
+                                          className="h-7 gap-1.5 px-2.5 text-xs"
+                                        >
+                                          <Reply className="h-3 w-3" aria-hidden="true" />
+                                          <span>
+                                            {item.replies?.length
+                                              ? "Send another reply"
+                                              : "Reply"}
+                                          </span>
+                                        </Button>
+                                      ) : (
+                                        <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                                          No email provided — cannot send reply
+                                        </span>
+                                      )}
+                                      {replyEmail && (
+                                        <span className="inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+                                          <Mail className="h-3 w-3" aria-hidden="true" />
+                                          {item.studentEmail
+                                            ? "Sends email + in-app reply"
+                                            : "Sends email reply"}
+                                        </span>
+                                      )}
+                                    </div>
+                                  ) : (
+                                    <div className="space-y-2">
+                                      <textarea
+                                        dir="auto"
+                                        rows={3}
+                                        maxLength={2000}
+                                        autoFocus
+                                        value={replyDraft}
+                                        onChange={(e) => setReplyDraft(e.target.value)}
+                                        placeholder={`Write your reply to ${replyEmail || item.studentEmail}...`}
+                                        className="w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-xs md:text-sm text-[#0F172A] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-950"
+                                      />
+                                      <div className="flex flex-wrap items-center justify-end gap-2">
+                                        <Button
+                                          variant="outline"
+                                          size="sm"
+                                          disabled={isSendingReply}
+                                          onClick={() => {
+                                            setReplyingToId(null);
+                                            setReplyDraft("");
+                                          }}
+                                          className="h-8 text-xs"
+                                        >
+                                          Cancel
+                                        </Button>
+                                        <Button
+                                          size="sm"
+                                          disabled={
+                                            isSendingReply ||
+                                            replyDraft.trim().length < 2
+                                          }
+                                          onClick={() =>
+                                            void handleSendFeedbackReply(item.id)
+                                          }
+                                          className="h-8 gap-1.5 text-xs"
+                                        >
+                                          <Send className="h-3 w-3" aria-hidden="true" />
+                                          <span>
+                                            {isSendingReply
+                                              ? "Sending..."
+                                              : "Send Reply"}
+                                          </span>
+                                        </Button>
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })()}
                           </div>
                         );
                       })}

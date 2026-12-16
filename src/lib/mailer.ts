@@ -1,5 +1,9 @@
 import nodemailer from "nodemailer";
-import type { UserFeedbackItem } from "@/lib/feedback";
+import {
+  getFeedbackReplyEmail,
+  type FeedbackCategory,
+  type UserFeedbackItem,
+} from "@/lib/feedback";
 
 function getSmtpConfig() {
   const user = process.env.SMTP_USER?.trim();
@@ -137,6 +141,12 @@ export async function sendUserFeedbackAlert(
   const notifyTo =
     process.env.ADMIN_NOTIFY_EMAIL?.trim() || process.env.SMTP_USER?.trim();
 
+  const replyEmail = getFeedbackReplyEmail(item);
+  const contactSummary =
+    item.studentEmail && item.contact && item.contact !== item.studentEmail
+      ? `${item.studentEmail} (contact: ${item.contact})`
+      : item.studentEmail || item.contact || "No contact";
+
   const ratingLabel = item.rating ? `${item.rating}/5 ★` : "No rating";
   const contextLabel = [
     item.studyYear,
@@ -148,7 +158,7 @@ export async function sendUserFeedbackAlert(
 
   if (!user || !pass || !notifyTo) {
     console.info(
-      `\n[Ktabti User Feedback] [${item.category}] (${ratingLabel}) ${contextLabel ? `[${contextLabel}]` : ""}\nFrom: ${item.name || "Anonymous"} (${item.contact || "no contact"})\nMessage: ${item.message}\n`
+      `\n[Ktabti User Feedback] [${item.category}] (${ratingLabel}) ${contextLabel ? `[${contextLabel}]` : ""}\nFrom: ${item.name || "Anonymous"} (${contactSummary})\nMessage: ${item.message}\n`
     );
     return { sentVia: "console" };
   }
@@ -158,10 +168,9 @@ export async function sendUserFeedbackAlert(
   await transporter.sendMail({
     from: `"Ktabti Feedback" <${user}>`,
     to: notifyTo,
-    replyTo:
-      item.contact && item.contact.includes("@") ? item.contact : undefined,
+    replyTo: replyEmail || undefined,
     subject: `[Ktabti Feedback · ${item.category.toUpperCase()}] ${ratingLabel}${item.name ? ` — ${item.name}` : ""}`,
-    text: `New student/user feedback on Ktabti\n\nCategory: ${item.category}\nRating: ${ratingLabel}\nContext: ${contextLabel || "-"}\nName: ${item.name || "Anonymous"}\nContact: ${item.contact || "-"}\nTime: ${new Date(item.createdAt).toLocaleString()}\n\nMessage:\n${item.message}`,
+    text: `New student/user feedback on Ktabti\n\nCategory: ${item.category}\nRating: ${ratingLabel}\nContext: ${contextLabel || "-"}\nName: ${item.name || "Anonymous"}\nContact: ${contactSummary}\nTime: ${new Date(item.createdAt).toLocaleString()}\n\nMessage:\n${item.message}`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 12px;">
         <h3 style="color: #0A382C; margin-top: 0;">New Student / User Feedback</h3>
@@ -169,9 +178,119 @@ export async function sendUserFeedbackAlert(
           <strong>Category:</strong> ${escapeHtml(item.category)} &nbsp;|&nbsp;
           <strong>Rating:</strong> ${escapeHtml(ratingLabel)}
           ${contextLabel ? `<br/><strong>Student Profile:</strong> ${escapeHtml(contextLabel)}` : ""}
-          <br/><strong>From:</strong> ${escapeHtml(item.name || "Anonymous")} (${escapeHtml(item.contact || "No contact")})
+          <br/><strong>From:</strong> ${escapeHtml(item.name || "Anonymous")} (${escapeHtml(contactSummary)})
         </p>
         <div style="margin-top: 14px; padding: 14px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; color: #0f172a; font-size: 14px; white-space: pre-wrap;">${escapeHtml(item.message)}</div>
+      </div>
+    `,
+  });
+
+  return { sentVia: "smtp" };
+}
+
+export async function sendStudentReplyAlert(params: {
+  item: UserFeedbackItem;
+  replyMessage: string;
+}): Promise<{ sentVia: "smtp" | "console" }> {
+  const { user, pass, host, port } = getSmtpConfig();
+  const notifyTo =
+    process.env.ADMIN_NOTIFY_EMAIL?.trim() || process.env.SMTP_USER?.trim();
+
+  const { item, replyMessage } = params;
+  const replyEmail = getFeedbackReplyEmail(item);
+  const senderLabel = item.name || replyEmail || "Student";
+
+  if (!user || !pass || !notifyTo) {
+    console.info(
+      `\n[Ktabti Student Reply] From: ${senderLabel} (${replyEmail || "no email"})\nThread: ${item.message}\nReply: ${replyMessage}\n`
+    );
+    return { sentVia: "console" };
+  }
+
+  const transporter = createSmtpTransport(host, port, user, pass);
+
+  await transporter.sendMail({
+    from: `"Ktabti Feedback" <${user}>`,
+    to: notifyTo,
+    replyTo: replyEmail || undefined,
+    subject: `[Ktabti Follow-up Reply] From ${senderLabel}`,
+    text: `A student replied to their feedback thread on Ktabti\n\nFrom: ${senderLabel}${replyEmail ? ` (${replyEmail})` : ""}\nOriginal message: ${item.message}\n\nStudent's new reply:\n${replyMessage}`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 12px;">
+        <h3 style="color: #0A382C; margin-top: 0;">Student Replied to Feedback Thread</h3>
+        <p style="font-size: 13px; color: #475569; margin: 6px 0;">
+          <strong>From:</strong> ${escapeHtml(senderLabel)}
+          ${replyEmail ? `(${escapeHtml(replyEmail)})` : ""}
+        </p>
+        <div dir="auto" style="margin-top: 12px; padding: 14px; background: #f0f9ff; border-radius: 8px; border: 1px solid #bae6fd; color: #0c4a6e; font-size: 14px; white-space: pre-wrap;">${escapeHtml(replyMessage)}</div>
+        <p style="font-size: 12px; color: #64748b; margin: 14px 0 4px;"><strong>Original feedback:</strong></p>
+        <div dir="auto" style="padding: 10px 12px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; color: #475569; font-size: 13px; white-space: pre-wrap;">${escapeHtml(item.message)}</div>
+      </div>
+    `,
+  });
+
+  return { sentVia: "smtp" };
+}
+
+export async function sendFeedbackReplyEmail(params: {
+  toEmail: string;
+  studentName?: string;
+  originalMessage: string;
+  replyMessage: string;
+  category: FeedbackCategory;
+  locale?: "en" | "ar";
+}): Promise<{ sentVia: "smtp" | "dev_console" }> {
+  const { user, pass, host, port } = getSmtpConfig();
+  const replyToAddress =
+    process.env.ADMIN_NOTIFY_EMAIL?.trim() || process.env.SMTP_USER?.trim();
+
+  if (!user || !pass) {
+    if (process.env.NODE_ENV !== "production") {
+      console.info(
+        `\n[Ktabti Feedback Reply] To: ${params.toEmail}\nReply: ${params.replyMessage}\n`
+      );
+      return { sentVia: "dev_console" };
+    }
+    throw new Error(
+      "Email sending is not configured (missing SMTP_USER / SMTP_PASS)."
+    );
+  }
+
+  const isArabic = params.locale === "ar";
+  const greeting = isArabic
+    ? params.studentName
+      ? `مرحباً ${params.studentName}،`
+      : "مرحباً،"
+    : params.studentName
+      ? `Hi ${params.studentName},`
+      : "Hello,";
+
+  const introLine = isArabic
+    ? "شكراً لمشاركتك رأيك معنا في منصة كتبتي (Ktabti). إليك رد الأستاذ على رسالتك:"
+    : "Thank you for sharing your feedback on Ktabti. Here is the teacher's reply to your message:";
+
+  const originalLabel = isArabic ? "رسالتك الأصلية:" : "Your original message:";
+  const replyLabel = isArabic ? "رد الأستاذ:" : "Teacher's reply:";
+  const subject = isArabic
+    ? "رد الأستاذ على ملاحظتك في كتبتي (Ktabti)"
+    : "Reply to your feedback on Ktabti";
+
+  const transporter = createSmtpTransport(host, port, user, pass);
+
+  await transporter.sendMail({
+    from: `"Ktabti Coach" <${user}>`,
+    to: params.toEmail,
+    replyTo: replyToAddress || undefined,
+    subject,
+    text: `${greeting}\n\n${introLine}\n\n${replyLabel}\n${params.replyMessage}\n\n---\n${originalLabel}\n${params.originalMessage}`,
+    html: `
+      <div dir="${isArabic ? "rtl" : "ltr"}" style="font-family: Arial, sans-serif; max-width: 540px; margin: 0 auto; padding: 22px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
+        <h2 style="color: #0A382C; margin-top: 0; font-size: 18px;">Ktabti — ${isArabic ? "رد على ملاحظتك" : "Reply to Your Feedback"}</h2>
+        <p style="color: #334155; font-size: 14px; line-height: 1.6;">${escapeHtml(greeting)}</p>
+        <p style="color: #334155; font-size: 14px; line-height: 1.6;">${escapeHtml(introLine)}</p>
+        <div dir="auto" style="margin: 16px 0; padding: 14px 16px; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; color: #064e3b; font-size: 14px; line-height: 1.65; white-space: pre-wrap;">${escapeHtml(params.replyMessage)}</div>
+        <p style="color: #64748b; font-size: 12px; margin: 16px 0 6px;"><strong>${escapeHtml(originalLabel)}</strong></p>
+        <div dir="auto" style="padding: 12px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; color: #475569; font-size: 13px; line-height: 1.55; white-space: pre-wrap;">${escapeHtml(params.originalMessage)}</div>
       </div>
     `,
   });
